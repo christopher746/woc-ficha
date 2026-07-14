@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="pt-BR">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha Rápida - World of Clans</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+        :root {
+            --ruby: #e53935;
+            --ruby-dark: #8b1a1a;
+            --sapphire: #42a5f5;
+            --sapphire-dark: #1565c0;
+            --emerald: #66bb6a;
+            --emerald-dark: #2e7d32;
+            --gold: #ffc107;
+            --gold-dark: #c9a227;
+            --bg-dark: #0d0f0d;
+            --panel: rgba(15, 20, 15, 0.85);
+            --panel-border: rgba(201, 162, 39, 0.3);
+            --text-light: #e8e4dc;
+            --text-muted: #9e9a92;
+        }
+        body { font-family: 'DM Sans', sans-serif; margin: 0; background-color: var(--bg-dark); color: var(--text-light); }
+        .font-title { font-family: 'Cinzel', serif; }
+        .glass-panel {
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+        }
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+            margin: 8px 0;
+        }
+        .attr-btn {
+            width: 30px; height: 30px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border-radius: 50%; cursor: pointer;
+            border: 1px solid var(--gold-dark);
+            color: var(--gold);
+            background: rgba(201,162,39,0.1);
+            font-weight: 700; font-size: 18px;
+            transition: all 0.15s;
+        }
+        .attr-btn:hover { background: var(--gold); color: #111; }
+        .bar-fill { height: 100%; border-radius: 9999px; transition: width 0.4s ease; }
+        .bar-vida { background: linear-gradient(90deg, var(--ruby-dark), var(--ruby)); }
+        .bar-mana { background: linear-gradient(90deg, var(--sapphire-dark), var(--sapphire)); }
+        .bar-sanidade { background: linear-gradient(90deg, var(--emerald-dark), var(--emerald)); }
+        .bar-exaustao { background: linear-gradient(90deg, #b8860b, var(--gold)); }
+        .accordion-header {
+            cursor: pointer; user-select: none;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px;
+        }
+        .accordion-header:hover { background: rgba(201,162,39,0.05); border-radius: 8px; }
+        .accordion-body { overflow: hidden; transition: max-height 0.3s ease; max-height: 0; }
+        .accordion-body.open { max-height: 5000px; }
+        input[type="text"], input[type="number"], textarea, select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(201,162,39,0.3);
+            color: var(--text-light);
+            font-family: 'DM Sans', sans-serif;
+            border-radius: 6px; padding: 6px 10px;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none; border-color: var(--gold);
+            box-shadow: 0 0 8px rgba(201,162,39,0.2);
+        }
+        input[type="number"] { -moz-appearance: textfield; width: 54px; text-align: center; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+        .skill-pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold-dark); cursor: pointer; transition: all 0.15s; }
+        .skill-pip.active { background: var(--gold); border-color: var(--gold); }
+        .d20-icon { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+        .seal-btn {
+            width: 52px; height: 52px; border-radius: 50%;
+            border: 2px solid var(--gold-dark);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform 0.2s;
+        }
+        .seal-btn:hover { transform: scale(1.1); }
+        .inventory-item { animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+  </style>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen relative">
+  <div class="fixed inset-0 bg-black/70" style="z-index:1;"></div>
+  
+  <main class="relative z-10 max-w-3xl mx-auto p-3 sm:p-6">
+   <header class="text-center mb-6 pt-4">
+    <button id="btn-install" class="hidden mx-auto mb-4 bg-amber-500/20 border border-amber-500 text-amber-400 text-xs font-bold px-4 py-2 rounded-full hover:bg-amber-500 hover:text-black transition-all flex items-center gap-2">
+      <i data-lucide="download-cloud" class="w-4 h-4"></i> INSTALAR NO CELULAR / PC
+    </button>
+
+    <svg class="mx-auto mb-2" width="48" height="48" viewbox="0 0 24 24"><polygon class="d20-icon" points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" /><line class="d20-icon" x1="12" y1="2" x2="12" y2="22" /><line class="d20-icon" x1="2" y1="8.5" x2="22" y2="8.5" /><line class="d20-icon" x1="2" y1="15.5" x2="22" y2="15.5" /><line class="d20-icon" x1="2" y1="8.5" x2="12" y2="22" /><line class="d20-icon" x1="22" y1="8.5" x2="12" y2="22" />
+    </svg>
+    <h1 data-template-id="app-title" class="canva-text font-title text-3xl sm:text-4xl tracking-wide">WORLD OF CLANS</h1>
+    <p data-template-id="app-subtitle" class="canva-text text-sm mt-1 opacity-70">Ficha de Personagem Rápida</p>
+    <div class="gold-divider mt-3 mx-auto w-56"></div>
+   </header>
+
+   <div class="glass-panel mb-4">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+     <h2 data-template-id="section-dados" class="canva-text font-title text-lg">Dados Gerais</h2><i data-lucide="chevron-down" style="width:20px;height:20px;color:var(--gold);transition:transform 0.3s; transform: rotate(180deg);"></i>
+    </div>
+    <div class="accordion-body open">
+     <div class="px-4 pb-4">
+      <p class="font-title text-xs uppercase tracking-widest mb-2" style="color:var(--gold-dark);">Identidade</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+       <div><label class="text-xs text-gray-400">Nome</label><input type="text" id="f-nome" class="w-full" placeholder="Nome"></div>
+       <div><label class="text-xs text-gray-400">Alcunha</label><input type="text" id="f-alcunha" class="w-full" placeholder="Alcunha"></div>
+       <div><label class="text-xs text-gray-400">Reino</label><input type="text" id="f-reino" class="w-full" placeholder="Reino"></div>
+       <div><label class="text-xs text-gray-400">Classe</label><input type="text" id="f-classe" class="w-full" placeholder="Classe"></div>
+       <div><label class="text-xs text-gray-400">Classe-Reforço</label><input type="text" id="f-classe-reforco" class="w-full" placeholder="Reforço"></div>
+       <div><label class="text-xs text-gray-400">Raça</label><input type="text" id="f-raca" class="w-full" placeholder="Raça"></div>
+       <div><label class="text-xs text-gray-400">Nível</label><input type="number" id="f-nivel" class="w-full" min="1" value="1"></div>
+       <div><label class="text-xs text-gray-400">XP</label><input type="number" id="f-xp" class="w-full" min="0" value="0"></div>
+      </div>
+      <div class="gold-divider"></div>
+      <p class="font-title text-xs uppercase tracking-widest mb-2 mt-3" style="color:var(--gold-dark);">Características Físicas</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+       <div><label class="text-xs text-gray-400">Idade</label><input type="text" id="f-idade" class="w-full" placeholder="Idade"></div>
+       <div><label class="text-xs text-gray-400">Altura</label><input type="text" id="f-altura" class="w-full" placeholder="Altura"></div>
+       <div><label class="text-xs text-gray-400">Peso</label><input type="text" id="f-peso" class="w-full" placeholder="Peso"></div>
+       <div><label class="text-xs text-gray-400">Olhos</label><input type="text" id="f-olhos" class="w-full" placeholder="Olhos"></div>
+       <div><label class="text-xs text-gray-400">Pele</label><input type="text" id="f-pele" class="w-full" placeholder="Pele"></div>
+       <div><label class="text-xs text-gray-400">Cabelos</label><input type="text" id="f-cabelos" class="w-full" placeholder="Cabelos"></div>
+       <div class="col-span-2"><label class="text-xs text-gray-400">Outros</label><input type="text" id="f-outros" class="w-full" placeholder="Detalhes"></div>
+      </div>
+      <div class="gold-divider"></div>
+      <p class="font-title text-xs uppercase tracking-widest mb-2 mt-3" style="color:var(--gold-dark);">Características Pessoais</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
+       <div><label class="text-xs text-gray-400">Religião</label><input type="text" id="f-religiao" class="w-full" placeholder="Religião"></div>
+       <div><label class="text-xs text-gray-400">Idioma</label><input type="text" id="f-idioma" class="w-full" placeholder="Idioma"></div>
+       <div>
+        <label class="text-xs text-gray-400">Defeitos</label>
+        <textarea id="f-defeitos" class="w-full h-11 resize-y min-h-[38px]" placeholder="Defeitos (vários defeitos...)"></textarea>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="glass-panel mb-4">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+     <h2 data-template-id="section-atributos" class="canva-text font-title text-lg">Atributos e Defesa</h2><i data-lucide="chevron-down" style="width:20px;height:20px;color:var(--gold);transition:transform 0.3s; transform: rotate(180deg);"></i>
+    </div>
+    <div class="accordion-body open">
+     <div class="px-4 pb-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" id="attr-grid"></div>
+      <div class="gold-divider mt-4 mb-3"></div>
+      <p class="font-title text-xs uppercase tracking-widest mb-2" style="color:var(--gold-dark);">Defesa</p>
+      <div class="grid grid-cols-2 gap-3">
+       <div class="flex items-center gap-2">
+        <span class="text-sm" style="color:var(--text-muted);">Evasão</span> <button class="attr-btn" onclick="changeVal('f-evasao',-1)">−</button> <input type="number" id="f-evasao" class="w-14" value="0" min="0"> <button class="attr-btn" onclick="changeVal('f-evasao',1)">+</button>
+       </div>
+       <div class="flex items-center gap-2">
+        <span class="text-sm" style="color:var(--text-muted);">Armadura</span> <button class="attr-btn" onclick="changeVal('f-armadura-def',-1)">−</button> <input type="number" id="f-armadura-def" class="w-14" value="0" min="0"> <button class="attr-btn" onclick="changeVal('f-armadura-def',1)">+</button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="glass-panel mb-4">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+     <h2 data-template-id="section-saude" class="canva-text font-title text-lg">Status de Saúde</h2><i data-lucide="chevron-down" style="width:20px;height:20px;color:var(--gold);transition:transform 0.3s; transform: rotate(180deg);"></i>
+    </div>
+    <div class="accordion-body open">
+     <div class="px-4 pb-4 space-y-4" id="health-section">
+      <div>
+       <div class="flex items-center justify-between mb-1">
+        <span class="font-title text-sm" style="color:var(--ruby);">❤ Vida</span>
+        <div class="flex items-center gap-1">
+         <input type="text" id="hp-cur" class="w-14 health-current" data-bar="bar-hp" data-max="hp-max" placeholder="20"> <span style="color:var(--gold);">/</span> <input type="text" id="hp-max" class="w-14 health-max" data-bar="bar-hp" placeholder="20">
+        </div>
+       </div>
+       <div class="w-full h-5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
+        <div id="bar-hp" class="bar-fill bar-vida" style="width:100%;"></div>
+       </div>
+      </div>
+      <div>
+       <div class="flex items-center justify-between mb-1">
+        <span class="font-title text-sm" style="color:var(--sapphire);">✦ Mana</span>
+        <div class="flex items-center gap-1">
+         <input type="text" id="mp-cur" class="w-14 health-current" data-bar="bar-mp" data-max="mp-max" placeholder="10"> <span style="color:var(--gold);">/</span> <input type="text" id="mp-max" class="w-14 health-max" data-bar="bar-mp" placeholder="10">
+        </div>
+       </div>
+       <div class="w-full h-5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
+        <div id="bar-mp" class="bar-fill bar-mana" style="width:100%;"></div>
+       </div>
+      </div>
+      <div>
+       <div class="flex items-center justify-between mb-1">
+        <span class="font-title text-sm" style="color:var(--emerald);">◈ Sanidade</span>
+        <div class="flex items-center gap-1">
+         <input type="text" id="san-cur" class="w-14 health-current" data-bar="bar-san" data-max="san-max" placeholder="10"> <span style="color:var(--gold);">/</span> <input type="text" id="san-max" class="w-14 health-max" data-bar="bar-san" placeholder="10">
+        </div>
+       </div>
+       <div class="w-full h-5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
+        <div id="bar-san" class="bar-fill bar-sanidade" style="width:100%;"></div>
+       </div>
+      </div>
+      <div>
+       <div class="flex items-center justify-between mb-1">
+        <span class="font-title text-sm" style="color:var(--gold);">⚡ Exaustão</span>
+        <div class="flex items-center gap-1">
+         <input type="text" id="exh-cur" class="w-14 health-current" data-bar="bar-exh" data-max="exh-max" placeholder="9"> <span style="color:var(--gold);">/</span> <input type="text" id="exh-max" class="w-14 health-max" data-bar="bar-exh" placeholder="9">
+        </div>
+       </div>
+       <div class="w-full h-5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.08);">
+        <div id="bar-exh" class="bar-fill bar-exaustao" style="width:100%;"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="glass-panel mb-4">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+     <h2 data-template-id="section-pericias" class="canva-text font-title text-lg">Perícias</h2><i data-lucide="chevron-down" style="width:20px;height:20px;color:var(--gold);transition:transform 0.3s;"></i>
+    </div>
+    <div class="accordion-body">
+     <div class="px-4 pb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1" id="skills-grid"></div>
+     </div>
+    </div>
+   </div>
+
+   <div class="glass-panel mb-4">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+     <h2 data-template-id="section-habilidades" class="canva-text font-title text-lg">Ancestralidade e Habilidades</h2><i data-lucide="chevron-down" style="width:20px;height:20px;color:var(--gold);transition:transform 0.3s;"></i>
+    </div>
+    <div class="accordion-body">
+     <div class="px-4 pb-4 space-y-3">
+      <div><label class="font-title text-xs uppercase tracking-widest" style="color:var(--gold-dark);">Ancestralidade</label><textarea id="f-ancestralidade" class="w-full mt-1 h-20 resize-y" placeholder="Descrição da ancestralidade..."></textarea></div>
+      <div class="gold-divider"></div>
+      <p class="font-title text-xs uppercase tracking-widest" style="color:var(--gold-dark);">Classe Principal</p>
+      <div id="main-abilities" class="space-y-2 mb-2"></div>
+      <button onclick="addAbility('main')" class="attr-btn" style="width:auto;border-radius:6px;padding:4px 12px;margin-bottom:12px;"><i data-lucide="plus" style="width:16px;height:16px;display:inline;"></i> Adicionar</button>
+      
+      <p class="font-title text-xs uppercase tracking-widest mt-2" style="color:var(--gold-dark);">Classe Reforço</p>
+      <div id="reinforce-abilities" class="space-y-2 mb-2"></div>
+      <button onclick="addAbility('reinforce')" class="attr-btn" style="width:auto;border-radius:6px;padding:4px 12px;margin-bottom:12px;"><i data-lucide="plus" style="width:16px;height:16px;display:inline;"></i> Adicionar</button>
+      <div class="gold-divider"></div>
+      <div><label class="font-title text-xs uppercase tracking-widest" style="color:var(--gold-dark);">Habilidade de Origem</label><textarea id="f-origem" class="w-full mt-1 h-20 resize-y" placeholder="Descrição da habilidade de origem..."></textarea></div>
+     </div>
+    </div>
+   </div>
+
+   <div class="glass-panel mb-4">
+    <div class="accordion-header" onclick="toggleAccordion(this)">
+     <h2 data-template-id="section-equipamentos" class="canva-text font-title text-lg">Equipamentos e Inventário</h2><i data-lucide="chevron-down" style="width:20px;height:20px;color:var(--gold);transition:transform 0.3s;"></i>
+    </div>
+    <div class="accordion-body">
+     <div class="px-4 pb-4 space-y-4">
+      <div>
+       <p class="font-title text-sm mb-2" style="color:var(--ruby);">⚔ Armas</p>
+       <div id="weapons-list" class="space-y-2 mb-2"></div>
+       <button onclick="addEquipment('weapon')" class="attr-btn" style="width:auto;border-radius:6px;padding:4px 12px;"><i data-lucide="plus" style="width:16px;height:16px;display:inline;"></i> Adicionar Arma</button>
+      </div>
+      <div class="gold-divider"></div>
+      <div>
+       <p class="font-title text-sm mb-2" style="color:var(--sapphire);">🛡 Escudos</p>
+       <div id="shields-list" class="space-y-2 mb-2"></div>
+       <button onclick="addEquipment('shield')" class="attr-btn" style="width:auto;border-radius:6px;padding:4px 12px;"><i data-lucide="plus" style="width:16px;height:16px;display:inline;"></i> Adicionar Escudo</button>
+      </div>
+      <div class="gold-divider"></div>
+      <div>
+       <p class="font-title text-sm mb-2" style="color:var(--emerald);">🛡 Armaduras</p>
+       <div id="armors-list" class="space-y-2 mb-2"></div>
+       <button onclick="addEquipment('armor')" class="attr-btn" style="width:auto;border-radius:6px;padding:4px 12px;"><i data-lucide="plus" style="width:16px;height:16px;display:inline;"></i> Adicionar Armadura</button>
+      </div>
+      <div class="gold-divider"></div>
+      <div>
+       <p class="font-title text-sm mb-2" style="color:var(--gold);">📦 Inventário Geral</p>
+       <div id="inventory-list" class="space-y-1 mb-2"></div>
+       <div class="flex gap-2">
+        <input type="text" id="new-item" class="flex-1" placeholder="Adicionar item..."> 
+        <button onclick="addItem()" class="attr-btn" style="width:auto;border-radius:6px;padding:4px 12px;"><i data-lucide="plus" style="width:16px;height:16px;"></i></button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <section class="flex justify-center gap-8 my-6">
+    <div class="text-center">
+     <button class="seal-btn" style="background:radial-gradient(circle,#2e7d32,#1b5e20);" onclick="exportJSON()"> <i data-lucide="download" style="width:20px;height:20px;color:var(--gold);"></i> </button>
+     <p class="font-title text-xs mt-2" style="color: var(--gold)">Exportar Ficha</p>
+    </div>
+    <div class="text-center">
+     <button class="seal-btn" style="background:radial-gradient(circle,#1565c0,#0d47a1);" onclick="document.getElementById('import-input').click()"> <i data-lucide="upload" style="width:20px;height:20px;color:var(--gold);"></i> </button> 
+     <input type="file" id="import-input" accept=".json" class="hidden" onchange="importJSON(event)">
+     <p class="font-title text-xs mt-2" style="color: var(--gold)">Importar Ficha</p>
+    </div>
+   </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'ficha_woc_v2';
+
+    const ATTRIBUTES = [
+        {id:'agilidade',label:'Agilidade'},{id:'forca',label:'Força'},{id:'destreza',label:'Destreza'},
+        {id:'instinto',label:'Instinto'},{id:'carisma',label:'Carisma'},{id:'conhecimento',label:'Conhecimento'},
+        {id:'constituicao',label:'Constituição'}
+    ];
+
+    const SKILLS = [
+        'Arcos e Flecha','Besta','Tolerância','Lâminas Pequenas','Lâminas Grandes','Esgrima','Cajados',
+        'Arte da Guerra','Atletismo','Atuar','Esconder-se','Furto','Briga','Cavalgar','Navegar',
+        'Intimidar','Mirar','Convencer','Observar','Seduzir','História','Acrobacia','Arcanismo',
+        'Alquimia','Lançar Feitiço','Resistir a Magia','Religião','Natureza','Medicina','Jogos de Aposta'
+    ];
+
+    let data = loadData();
+
+    function loadData() {
+        try {
+            const s = localStorage.getItem(STORAGE_KEY);
+            if (s) return JSON.parse(s);
+        } catch {}
+        return { fields: {}, attributes: {}, skills: {}, mainAbilities: [], reinforceAbilities: [], equipments: { weapon: [], shield: [], armor: [] }, inventory: [] };
+    }
+
+    function saveData() { 
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); 
+    }
+
+    function toggleAccordion(header) {
+        const body = header.nextElementSibling;
+        const icon = header.querySelector('[data-lucide]');
+        body.classList.toggle('open');
+        if (icon) icon.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+    }
+
+    function renderAttributes() {
+        const grid = document.getElementById('attr-grid');
+        grid.innerHTML = '';
+        ATTRIBUTES.forEach(a => {
+            const val = data.attributes[a.id] || 0;
+            const div = document.createElement('div');
+            div.className = 'text-center';
+            div.innerHTML = `
+                <div class="font-title text-xs uppercase tracking-wider" style="color:var(--gold-dark);">${a.label}</div>
+                <div class="text-2xl font-bold mt-1" style="color:var(--text-light);">${val}</div>
+                <div class="flex justify-center gap-2 mt-1">
+                    <button class="attr-btn" onclick="changeAttr('${a.id}',-1)">−</button>
+                    <button class="attr-btn" onclick="changeAttr('${a.id}',1)">+</button>
+                </div>`;
+            grid.appendChild(div);
+        });
+    }
+
+    function changeAttr(id, delta) {
+        data.attributes[id] = Math.max(0, (data.attributes[id] || 0) + delta);
+        renderAttributes(); saveData();
+    }
+
+    function changeVal(fieldId, delta) {
+        const el = document.getElementById(fieldId);
+        el.value = Math.max(0, (parseInt(el.value)||0) + delta);
+        data.fields[fieldId] = el.value;
+        saveData();
+    }
+
+    function evaluateMathExpression(expr) {
+        expr = expr.trim();
+        if (!/^[\d+\-\s()]*$/.test(expr)) return null;
+        try {
+            const result = Function('"use strict"; return (' + expr + ')')();
+            return isFinite(result) ? result : null;
+        } catch { return null; }
+    }
+
+    function processHealthField(elementId, isMax = false, barId = '', maxFieldId = '') {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        const evaluated = evaluateMathExpression(el.value);
+        
+        if (evaluated !== null) {
+            let val = Math.floor(evaluated);
+            if (!isMax) {
+                const maxEl = document.getElementById(maxFieldId);
+                const maxVal = parseInt(maxEl?.value) || 100;
+                val = Math.max(0, Math.min(val, maxVal));
+            } else {
+                val = Math.max(1, val);
+            }
+            el.value = val;
+            data.fields[elementId] = val.toString();
+            saveData();
+            updateBars();
+        }
+    }
+
+    function updateBars() {
+        const sets = [
+            ['hp-cur','hp-max','bar-hp'],['mp-cur','mp-max','bar-mp'],
+            ['san-cur','san-max','bar-san'],['exh-cur','exh-max','bar-exh']
+        ];
+        sets.forEach(([cur,max,bar]) => {
+            const curEl = document.getElementById(cur);
+            const maxEl = document.getElementById(max);
+            const c = parseInt(curEl ? curEl.value : 0) || 0;
+            const m = parseInt(maxEl ? maxEl.value : 1) || 1;
+            const barEl = document.getElementById(bar);
+            if (barEl) barEl.style.width = Math.min(100, Math.max(0, (c/m)*100)) + '%';
+        });
+    }
+
+    function renderSkills() {
+        const grid = document.getElementById('skills-grid');
+        grid.innerHTML = '';
+        SKILLS.forEach(skill => {
+            const key = skill.toLowerCase().replace(/\s+/g,'_');
+            const level = data.skills[key] || 0;
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between py-1';
+            let pips = '';
+            for (let i = 1; i <= 5; i++) {
+                pips += `<span class="skill-pip ${i<=level?'active':''}" onclick="setSkill('${key}',${i})"></span>`;
+            }
+            row.innerHTML = `<span class="text-sm" style="color:var(--text-light);">${skill}</span><div class="flex gap-1">${pips}</div>`;
+            grid.appendChild(row);
+        });
+    }
+
+    function setSkill(key, level) {
+        data.skills[key] = data.skills[key] === level ? level - 1 : level;
+        renderSkills(); saveData();
+    }
+
+    function renderAbilities() {
+        const mainContainer = document.getElementById('main-abilities');
+        const reinforceContainer = document.getElementById('reinforce-abilities');
+        mainContainer.innerHTML = ''; reinforceContainer.innerHTML = '';
+        
+        if(!data.mainAbilities) data.mainAbilities = [];
+        if(!data.reinforceAbilities) data.reinforceAbilities = [];
+
+        data.mainAbilities.forEach((ability, i) => mainContainer.appendChild(createAbilityBlock(ability, 'main', i)));
+        data.reinforceAbilities.forEach((ability, i) => reinforceContainer.appendChild(createAbilityBlock(ability, 'reinforce', i)));
+        lucide.createIcons();
+    }
+
+    function createAbilityBlock(ability, type, index) {
+        const block = document.createElement('div');
+        block.className = 'glass-panel p-3 relative mt-2';
+        block.innerHTML = `
+            <div class="grid grid-cols-1 gap-2 pr-6">
+                <input type="text" class="w-full ability-name bg-transparent border-b font-bold" placeholder="Nome da Habilidade" value="${ability.name || ''}" onchange="updateAbility('${type}', ${index}, 'name', this.value)">
+                <textarea class="w-full h-16 resize-y text-sm opacity-90" placeholder="Descrição" onchange="updateAbility('${type}', ${index}, 'desc', this.value)">${ability.desc || ''}</textarea>
+            </div>
+            <button onclick="removeAbility('${type}',${index})" class="absolute top-2 right-2 p-1 text-red-500" aria-label="Remover"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>`;
+        return block;
+    }
+
+    function addAbility(type) {
+        const arr = type === 'main' ? data.mainAbilities : data.reinforceAbilities;
+        arr.push({ name: '', desc: '' });
+        renderAbilities(); saveData();
+    }
+
+    function updateAbility(type, index, field, value) {
+        const arr = type === 'main' ? data.mainAbilities : data.reinforceAbilities;
+        arr[index][field] = value;
+        saveData();
+    }
+
+    function removeAbility(type, index) {
+        const arr = type === 'main' ? data.mainAbilities : data.reinforceAbilities;
+        arr.splice(index, 1);
+        renderAbilities(); saveData();
+    }
+
+    function renderEquipments() {
+        if (!data.equipments) data.equipments = { weapon: [], shield: [], armor: [] };
+        ['weapon', 'shield', 'armor'].forEach(type => {
+            const container = document.getElementById(`${type}s-list`);
+            if (!container) return;
+            container.innerHTML = '';
+            (data.equipments[type] || []).forEach((eq, i) => {
+                const div = document.createElement('div');
+                div.className = 'glass-panel p-2 relative flex flex-col gap-1 mt-1';
+                div.innerHTML = `
+                    <input type="text" class="w-full font-bold text-sm pr-6" placeholder="Nome da Peça/Arma" value="${eq.name || ''}" onchange="updateEq('${type}',${i},'name',this.value)">
+                    <textarea class="w-full text-xs text-gray-400 h-12 resize-y mt-1 min-h-[32px]" placeholder="Atributos/Propriedades (Raridade, Dano, etc.)" onchange="updateEq('${type}',${i},'props',this.value)">${eq.props || ''}</textarea>
+                    <button onclick="removeEq('${type}',${i})" class="absolute top-2 right-2 text-red-500"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+                `;
+                container.appendChild(div);
+            });
+        });
+        lucide.createIcons();
+    }
+
+    function addEquipment(type) {
+        if(!data.equipments) data.equipments = { weapon: [], shield: [], armor: [] };
+        if(!data.equipments[type]) data.equipments[type] = [];
+        data.equipments[type].push({ name: '', props: '' });
+        renderEquipments(); saveData();
+    }
+
+    function updateEq(type, index, field, value) {
+        data.equipments[type][index][field] = value;
+        saveData();
+    }
+
+    function removeEq(type, index) {
+        data.equipments[type].splice(index, 1);
+        renderEquipments(); saveData();
+    }
+
+    function renderInventory() {
+        const list = document.getElementById('inventory-list');
+        if (!list) return;
+        list.innerHTML = '';
+        if(!data.inventory) data.inventory = [];
+        data.inventory.forEach((item, i) => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between bg-white/5 px-3 py-1 rounded inventory-item mt-1';
+            div.innerHTML = `<span class="text-sm">${item}</span><button onclick="removeItem(${i})" class="text-red-400 text-xs"><i data-lucide="trash" style="width:14px;height:14px;"></i></button>`;
+            list.appendChild(div);
+        });
+        lucide.createIcons();
+    }
+
+    function addItem() {
+        const input = document.getElementById('new-item');
+        if (input && input.value.trim()) {
+            if(!data.inventory) data.inventory = [];
+            data.inventory.push(input.value.trim());
+            input.value = '';
+            renderInventory(); saveData();
+        }
+    }
+
+    function removeItem(index) {
+        data.inventory.splice(index, 1);
+        renderInventory(); saveData();
+    }
+
+    function exportJSON() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `ficha_${data.fields['f-nome'] || 'personagem'}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function importJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                data = parsed;
+                saveData();
+                window.location.reload();
+            } catch { alert('Falha ao carregar o arquivo JSON.'); }
+        };
+        reader.readAsText(file);
+    }
+
+    function init() {
+        Object.keys(data.fields || {}).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = data.fields[id];
+        });
+
+        document.querySelector('main').addEventListener('input', (e) => {
+            if (e.target.id && !e.target.classList.contains('ability-name') && !e.target.classList.contains('ability-desc') && e.target.tagName !== 'TEXTAREA' && !e.target.closest('#weapons-list, #shields-list, #armors-list')) {
+                if (!data.fields) data.fields = {};
+                data.fields[e.target.id] = e.target.value;
+                saveData();
+            }
+        });
+
+        const curFields = ['hp-cur', 'mp-cur', 'san-cur', 'exh-cur'];
+        const maxFields = ['hp-max', 'mp-max', 'san-max', 'max-exh'];
+
+        curFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                const maxId = el.getAttribute('data-max');
+                const barId = el.getAttribute('data-bar');
+                el.addEventListener('blur', () => processHealthField(id, false, barId, maxId));
+                el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { processHealthField(id, false, barId, maxId); el.blur(); } });
+            }
+        });
+
+        maxFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                const barId = el.getAttribute('data-bar');
+                el.addEventListener('blur', () => processHealthField(id, true, barId));
+                el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { processHealthField(id, true, barId); el.blur(); } });
+            }
+        });
+
+        renderAttributes();
+        renderSkills();
+        renderAbilities();
+        renderEquipments();
+        renderInventory();
+        updateBars();
+        lucide.createIcons();
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const installBtn = document.getElementById('btn-install');
+        if(installBtn) installBtn.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-install')?.addEventListener('click', async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                document.getElementById('btn-install').classList.add('hidden');
+            }
+            deferredPrompt = null;
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', init);
+
+    // Registo do Service Worker para permitir instalação nativa
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(() => console.log('Service Worker instalado com sucesso.'))
+                .catch(err => console.log('Erro ao registar Service Worker:', err));
+        });
+    }
+  </script>
+ </body>
+</html>
